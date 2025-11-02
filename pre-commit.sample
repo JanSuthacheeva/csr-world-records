@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# Get the list of staged files
+staged_files=$(git diff --cached --name-only --diff-filter=d)
+
+# Exclude JavaScript files from the list
+staged_files_no_js=$(echo "$staged_files" | grep '\.php$')
+
+if [ $? -ne 0 ]; then
+    echo "No staged PHP files to analyze."
+    exit 0
+fi
+
+# Run Laravel Pint only on staged non-deleted files
+docker exec holy-grail-ai-admin-app bash -c "vendor/bin/pint $(printf '%q ' $staged_files_no_js)"
+
+# Check if Pint failed
+if [ $? -ne 0 ]; then
+    echo "Laravel Pint failed. Commit aborted."
+    exit 1
+fi
+
+# Restage the modified files
+git add $staged_files_no_js
+
+# Run Larastan only on staged non-deleted PHP files
+staged_php_files=$(echo "$staged_files_no_js")
+if [ -n "$staged_php_files" ]; then
+    docker exec holy-grail-ai-admin-app bash -c "vendor/bin/phpstan analyse --memory-limit=1G"
+else
+    echo "No staged PHP files to analyze."
+fi
+
+# Check if Larastan failed
+if [ $? -ne 0 ]; then
+    echo "Larastan found some issues. Commit aborted."
+    exit 1
+fi
+
+# If everything is cool, let the commit proceed
+exit 0
