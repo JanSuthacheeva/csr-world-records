@@ -12,7 +12,7 @@ if [ $? -ne 0 ]; then
 fi
 
 # Run Laravel Pint only on staged non-deleted files
-docker exec holy-grail-ai-admin-app bash -c "vendor/bin/pint $(printf '%q ' $staged_files_no_js)"
+docker exec csr-world-records-app bash -c "vendor/bin/pint $(printf '%q ' $staged_files_no_js)"
 
 # Check if Pint failed
 if [ $? -ne 0 ]; then
@@ -26,7 +26,7 @@ git add $staged_files_no_js
 # Run Larastan only on staged non-deleted PHP files
 staged_php_files=$(echo "$staged_files_no_js")
 if [ -n "$staged_php_files" ]; then
-    docker exec holy-grail-ai-admin-app bash -c "vendor/bin/phpstan analyse --memory-limit=1G"
+    docker exec csr-world-records-app bash -c "vendor/bin/phpstan analyse --memory-limit=1G"
 else
     echo "No staged PHP files to analyze."
 fi
