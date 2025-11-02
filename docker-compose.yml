@@ -30,6 +30,7 @@ services:
 
   db:
     image: mysql:8
+    container_name: csr-world-records-db
     environment:
       MYSQL_USER: ${DB_USERNAME}
       MYSQL_PASSWORD: ${DB_PASSWORD}
